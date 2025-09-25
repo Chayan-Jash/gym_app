@@ -354,98 +354,98 @@ class _WishlistPageState extends State<WishlistPage> {
     );
   }
 
-  Widget _buildBottomNavBar() {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha((0.3 * 255).round()),
-            blurRadius: 20,
-            offset: const Offset(0, -5),
-          ),
-        ],
-      ),
-      child: BottomNavigationBar(
-        backgroundColor: Colors.transparent,
-        currentIndex: _selectedIndex,
-        onTap: (index) {
-          if (index == _selectedIndex) return;
-
-          setState(() {
-            _selectedIndex = index;
-          });
-
-          switch (index) {
-            case 0: Get.offAll(() => StylishGymHomeComponent()); break;
-            case 1: Get.to(() => SearchPage()); break;
-            case 2: Get.to(() => cart.CartPage()); break;
-            case 3: Get.to(() => MyProfilePage()); break;
-          }
-        },
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFF00BCD4),
-        unselectedItemColor: Colors.grey[600],
-        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
-        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
-        elevation: 0,
-        items: [
-          BottomNavigationBarItem(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: _selectedIndex == 0
-                    ? const Color(0xFF00BCD4).withAlpha((0.2 * 255).round())
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.home_filled),
-            ),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: _selectedIndex == 1
-                    ? const Color(0xFF00BCD4).withAlpha((0.2 * 255).round())
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.search),
-            ),
-            label: 'Search',
-          ),
-          BottomNavigationBarItem(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: _selectedIndex == 2
-                    ? const Color(0xFF00BCD4).withAlpha((0.2 * 255).round())
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.receipt_long),
-            ),
-            label: 'Orders',
-          ),
-          BottomNavigationBarItem(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: _selectedIndex == 3
-                    ? const Color(0xFF00BCD4).withAlpha((0.2 * 255).round())
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.person_outline),
-            ),
-            label: 'Profile',
-          ),
-        ],
-      ),
-    );
-  }
+  // Widget _buildBottomNavBar() {
+  //   return Container(
+  //     decoration: BoxDecoration(
+  //       color: const Color(0xFF1A1A1A),
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: Colors.black.withAlpha((0.3 * 255).round()),
+  //           blurRadius: 20,
+  //           offset: const Offset(0, -5),
+  //         ),
+  //       ],
+  //     ),
+  //     child: BottomNavigationBar(
+  //       backgroundColor: Colors.transparent,
+  //       currentIndex: _selectedIndex,
+  //       onTap: (index) {
+  //         if (index == _selectedIndex) return;
+  //
+  //         setState(() {
+  //           _selectedIndex = index;
+  //         });
+  //
+  //         switch (index) {
+  //           case 0: Get.offAll(() => StylishGymHomeComponent()); break;
+  //           case 1: Get.to(() => SearchPage()); break;
+  //           case 2: Get.to(() => cart.CartPage()); break;
+  //           case 3: Get.to(() => MyProfilePage()); break;
+  //         }
+  //       },
+  //       type: BottomNavigationBarType.fixed,
+  //       selectedItemColor: const Color(0xFF00BCD4),
+  //       unselectedItemColor: Colors.grey[600],
+  //       selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
+  //       unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
+  //       elevation: 0,
+  //       items: [
+  //         BottomNavigationBarItem(
+  //           icon: Container(
+  //             padding: const EdgeInsets.all(8),
+  //             decoration: BoxDecoration(
+  //               color: _selectedIndex == 0
+  //                   ? const Color(0xFF00BCD4).withAlpha((0.2 * 255).round())
+  //                   : Colors.transparent,
+  //               borderRadius: BorderRadius.circular(12),
+  //             ),
+  //             child: const Icon(Icons.home_filled),
+  //           ),
+  //           label: 'Home',
+  //         ),
+  //         BottomNavigationBarItem(
+  //           icon: Container(
+  //             padding: const EdgeInsets.all(8),
+  //             decoration: BoxDecoration(
+  //               color: _selectedIndex == 1
+  //                   ? const Color(0xFF00BCD4).withAlpha((0.2 * 255).round())
+  //                   : Colors.transparent,
+  //               borderRadius: BorderRadius.circular(12),
+  //             ),
+  //             child: const Icon(Icons.search),
+  //           ),
+  //           label: 'Search',
+  //         ),
+  //         BottomNavigationBarItem(
+  //           icon: Container(
+  //             padding: const EdgeInsets.all(8),
+  //             decoration: BoxDecoration(
+  //               color: _selectedIndex == 2
+  //                   ? const Color(0xFF00BCD4).withAlpha((0.2 * 255).round())
+  //                   : Colors.transparent,
+  //               borderRadius: BorderRadius.circular(12),
+  //             ),
+  //             child: const Icon(Icons.receipt_long),
+  //           ),
+  //           label: 'Orders',
+  //         ),
+  //         BottomNavigationBarItem(
+  //           icon: Container(
+  //             padding: const EdgeInsets.all(8),
+  //             decoration: BoxDecoration(
+  //               color: _selectedIndex == 3
+  //                   ? const Color(0xFF00BCD4).withAlpha((0.2 * 255).round())
+  //                   : Colors.transparent,
+  //               borderRadius: BorderRadius.circular(12),
+  //             ),
+  //             child: const Icon(Icons.person_outline),
+  //           ),
+  //           label: 'Profile',
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -471,6 +471,14 @@ class _WishlistPageState extends State<WishlistPage> {
                 padding: const EdgeInsets.all(20.0),
                 child: Row(
                   children: [
+                    IconButton(
+                      icon: Icon(Icons.arrow_back, color: Colors.white.withAlpha((0.95 * 255).round())),
+                      onPressed: () => Get.back(),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      tooltip: 'Back',
+                    ),
+                    const SizedBox(width: 16.0),
                     Text(
                       'My Wishlist',
                       style: TextStyle(
@@ -567,7 +575,7 @@ class _WishlistPageState extends State<WishlistPage> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavBar(),
+      //bottomNavigationBar: _buildBottomNavBar(),
     );
   }
 }
