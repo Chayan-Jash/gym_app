@@ -6,6 +6,7 @@ import 'package:gym_app/pages/myprofile_page.dart';
 import 'package:gym_app/pages/search_page.dart';
 import 'package:gym_app/pages/wishlist_page.dart';
 
+import 'gym_filter_page.dart';
 import 'login_page.dart';
 import 'notifications_page.dart';
 
@@ -27,6 +28,8 @@ class StylishGymHomeComponent extends StatefulWidget {
 
 class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
   int _selectedIndex = 0;
+  Map<String, dynamic> filters = {};
+  List<Map<String, dynamic>> filteredGymList = [];
 
   final List<Map<String, dynamic>> gymList = [
     {
@@ -66,6 +69,12 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
       'image': 'assets/gym4.jpg'
     },
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    filteredGymList = List.from(gymList);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +195,7 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
             color: const Color(0xFF1E1E1E),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: const Color(0xFF00BCD4).withOpacity(0.2), // Keep withOpacity for now or replace if a specific color value is preferred
+              color: const Color(0xFF00BCD4).withOpacity(0.2),
               width: 1,
             ),
           ),
@@ -220,7 +229,7 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
         color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF00BCD4).withOpacity(0.3), // Keep withOpacity for now or replace
+          color: const Color(0xFF00BCD4).withOpacity(0.3),
           width: 1,
         ),
       ),
@@ -249,10 +258,40 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
             ),
           ),
           const SizedBox(width: 12),
-          Icon(Icons.tune, color: Colors.grey[400], size: 20),
         ],
       ),
     );
+  }
+
+  void _applyFilters(Map<String, dynamic> selectedFilters) {
+    setState(() {
+      filters = selectedFilters;
+      filteredGymList = gymList.where((gym) {
+        final bool premiumSelected = filters['premium'] ?? false;
+        final bool standardSelected = filters['standard'] ?? false;
+
+        // If no filters are selected, show all gyms
+        if (!premiumSelected && !standardSelected) {
+          return true;
+        }
+
+        final gymType = gym['type'] as String;
+
+        // If both are selected, also show all (or could be interpreted as AND)
+        if (premiumSelected && standardSelected) {
+          return true;
+        }
+        
+        if (premiumSelected && gymType == 'Premium') {
+          return true;
+        }
+        if (standardSelected && gymType == 'Standard') {
+          return true;
+        }
+
+        return false;
+      }).toList();
+    });
   }
 
   Widget _buildGymList() {
@@ -275,10 +314,21 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
               ),
               GestureDetector(
                 onTap: () {
-                  // print('View All tapped'); // Consider removing or replacing with actual functionality
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => GymFilterSheet(
+                      currentFilters: filters,
+                      onApply: (selectedFilters) {
+                        _applyFilters(selectedFilters);
+                        Navigator.pop(context);
+                      },
+                    ),
+                  );
                 },
                 child: const Text(
-                  'View All',
+                  'Filters',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -291,9 +341,9 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
           const SizedBox(height: 16),
           Expanded(
             child: ListView.builder(
-              itemCount: gymList.length,
+              itemCount: filteredGymList.length,
               itemBuilder: (context, index) {
-                return _buildStylishGymCard(gymList[index], index);
+                return _buildStylishGymCard(filteredGymList[index], index);
               },
             ),
           ),
@@ -314,15 +364,15 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3), // Keep withOpacity for now or replace
+            color: Colors.black.withOpacity(0.3),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
         ],
         border: Border.all(
           color: gymData['type'] == 'Premium'
-              ? const Color(0xFF00BCD4).withOpacity(0.3) // Keep withOpacity for now or replace
-              : Colors.grey.withOpacity(0.1), // Keep withOpacity for now or replace
+              ? const Color(0xFF00BCD4).withOpacity(0.3)
+              : Colors.grey.withOpacity(0.1),
           width: 1,
         ),
       ),
@@ -331,16 +381,14 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: () {
-            // Create a Gym object from the gymData map
             final gym = Gym(
               id: gymData['id'],
               name: gymData['name'],
               rating: gymData['rating'],
-              distance: gymData['distance'], // Already a double from updated gymList
+              distance: gymData['distance'],
               type: gymData['type'],
               imageUrl: gymData['image'],
             );
-            // Navigate to GymDetailPage with the actual gym object
             Get.to(() => GymDetailPage(gym: gym));
           },
           child: Padding(
@@ -365,8 +413,8 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: gymData['type'] == 'Premium'
-                            ? const Color(0xFF00BCD4).withOpacity(0.2) // Keep withOpacity for now or replace
-                            : Colors.grey.withOpacity(0.2), // Keep withOpacity for now or replace
+                            ? const Color(0xFF00BCD4).withOpacity(0.2)
+                            : Colors.grey.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -388,7 +436,7 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.amber.withOpacity(0.2), // Keep withOpacity for now or replace
+                        color: Colors.amber.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
@@ -411,7 +459,7 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
                     Icon(Icons.location_on, color: Colors.grey[400], size: 16),
                     const SizedBox(width: 4),
                     Text(
-                      '${gymData['distance']} km', // Display the double distance
+                      '${gymData['distance']} km',
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey[400],
@@ -420,10 +468,10 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
                     const Spacer(),
                     Text(
                       gymData['price'],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF00BCD4),
+                        color: Colors.white.withOpacity(0.9),
                       ),
                     ),
                   ],
@@ -442,7 +490,7 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
         color: const Color(0xFF1A1A1A),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3), // Keep withOpacity for now or replace
+            color: Colors.black.withOpacity(0.4),
             blurRadius: 20,
             offset: const Offset(0, -5),
           ),
@@ -452,18 +500,16 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
         backgroundColor: Colors.transparent,
         currentIndex: _selectedIndex,
         onTap: (index) {
-          if (index == 0) {
-            if (_selectedIndex != 0) {
-              setState(() {
-                _selectedIndex = 0;
-              });
-            }
-          } else if (index == 1) {
-            Get.to(() => SearchPage());
-          } else if (index == 2) {
-            Get.to(() => CartPage());
-          } else if (index == 3) {
-            Get.to(() => MyProfilePage());
+          if (index == _selectedIndex) return;
+          setState(() {
+            _selectedIndex = index;
+          });
+          switch (index) {
+            case 0: 
+              break;
+            case 1: Get.to(() => SearchPage()); break;
+            case 2: Get.to(() => CartPage()); break;
+            case 3: Get.to(() => MyProfilePage()); break;
           }
         },
         type: BottomNavigationBarType.fixed,
@@ -473,54 +519,28 @@ class _StylishGymHomeComponentState extends State<StylishGymHomeComponent> {
         unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
         elevation: 0,
         items: [
-          BottomNavigationBarItem(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: _selectedIndex == 0
-                    ? const Color(0xFF00BCD4).withOpacity(0.2) // Keep withOpacity for now or replace
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.home_filled),
-            ),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.search),
-            ),
-            label: 'Search',
-          ),
-          BottomNavigationBarItem(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.receipt_long),
-            ),
-            label: 'Orders',
-          ),
-          BottomNavigationBarItem(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.person_outline),
-            ),
-            label: 'Profile',
-          ),
+          _buildNavItem(Icons.home_filled, 'Home', 0),
+          _buildNavItem(Icons.search, 'Search', 1),
+          _buildNavItem(Icons.receipt_long, 'Orders', 2),
+          _buildNavItem(Icons.person_outline, 'Profile', 3),
         ],
       ),
+    );
+  }
+
+  BottomNavigationBarItem _buildNavItem(IconData icon, String label, int index) {
+    return BottomNavigationBarItem(
+      icon: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: _selectedIndex == index
+              ? const Color(0xFF00BCD4).withOpacity(0.2)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon),
+      ),
+      label: label,
     );
   }
 }

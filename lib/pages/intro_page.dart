@@ -70,15 +70,15 @@ class _FitnessHomePageState extends State<FitnessHomePage> {
 
   Widget _buildHeader() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(
-          Icons.menu,
-          color: Colors.white,
-          size: 28,
-        ),
+        // Icon(
+        //   Icons.menu,
+        //   color: Colors.white,
+        //   size: 28,
+        // ),
         Text(
-          'FITNESS',
+          'GYMYA',
           style: TextStyle(
             color: Colors.white,
             fontSize: 20,
@@ -86,15 +86,15 @@ class _FitnessHomePageState extends State<FitnessHomePage> {
             letterSpacing: 2,
           ),
         ),
-        CircleAvatar(
-          radius: 20,
-          backgroundColor: Colors.grey[700],
-          child: Icon(
-            Icons.person,
-            color: Colors.white,
-            size: 24,
-          ),
-        ),
+        // CircleAvatar(
+        //   radius: 20,
+        //   backgroundColor: Colors.grey[700],
+        //   child: Icon(
+        //     Icons.person,
+        //     color: Colors.white,
+        //     size: 24,
+        //   ),
+        // ),
       ],
     );
   }
